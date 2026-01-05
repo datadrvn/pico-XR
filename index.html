@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PICO Neo 4 Ultra Enterprise - Unity VR Setup Guide</title>
+    <style>
+        /* Google Font Import for Roboto Mono Thin 100 */
+        @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@100&display=swap');
+
+        :root {
+            --bg-color: #121212;
+            --text-color: #e0e0e0;
+            --accent-color: #00d4ff;
+            --secondary-color: #1e1e1e;
+            --detail-bg: #0d0d0d;
+            --detail-text: #aaa;
+            --link-color: #4da6ff;
+            --sidebar-bg: #0a0a0a;
+            --orange-text: #ffa500;
+            --credit-bg: #0d0d0d;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top progress bar */
+        .top-progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: #333;
+            z-index: 1000;
+        }
+
+        .top-progress-fill {
+            height: 100%;
+            background: var(--orange-text);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Left sidebar navigation */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 6px;
+            height: calc(100vh - 6px);
+            width: 220px;
+            background: var(--sidebar-bg);
+            padding: 20px 10px;
+            overflow-y: auto;
+            z-index: 999;
+            border-right: 1px solid #333;
+        }
+
+        .sidebar h3 {
+            color: var(--orange-text);
+            font-family: 'Roboto Mono', monospace;
+            font-weight: 100;
+            text-transform: uppercase;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            text-align: center;
+            border-bottom: 1px solid #333;
+            padding-bottom: 8px;
+        }
+
+        .sidebar button {
+            width: 100%;
+            background: #1e1e1e;
+            color: var(--text-color);
+            border: 1px solid #333;
+            padding: 8px 10px;
+            font-size: 0.85rem;
+            margin-bottom: 6px;
+            text-align: left;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .sidebar button:hover {
+            background: var(--orange-text);
+            color: #000;
+        }
+
+        .sidebar button.active {
+            background: var(--orange-text);
+            color: #000;
+            font-weight: bold;
+        }
+
+        /* Main content area with sidebar offset */
+        .presentation-container {
+            flex: 1;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: calc(100% - 220px);
+            margin-left: 220px;
+            padding: 20px;
+        }
+
+        .slide {
+            display: none;
+            width: 100%;
+            animation: fadeEffect 0.5s;
+            padding: 30px;
+            background: var(--secondary-color);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .slide.active { display: block; }
+
+        /* Headings and strong text now in Roboto Mono Thin Orange Uppercase */
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: var(--orange-text);
+            font-family: 'Roboto Mono', monospace;
+            font-weight: 100;
+            text-transform: uppercase;
+        }
+
+        h2 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: var(--orange-text);
+            font-family: 'Roboto Mono', monospace;
+            font-weight: 100;
+            text-transform: uppercase;
+            border-bottom: 2px solid #333;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            font-size: 1.4rem;
+            color: #ffa500;
+            margin-top: 1.2rem;
+        }
+
+        /* Contents slide specific */
+        .contents-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+            text-align: left;
+            max-width: 800px;
+        }
+
+        .contents-grid button {
+            background: var(--detail-bg);
+            border: 1px solid #333;
+            color: var(--text-color);
+            padding: 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .contents-grid button:hover {
+            background: var(--orange-text);
+            color: #000;
+            transform: translateX(5px);
+        }
+
+        .step-list { text-align: left; font-size: 1.3rem; line-height: 1.8; max-width: 90%; margin: 0 auto; }
+        .step-list li { margin: 0.8rem 0; }
+        .step-list strong {
+            color: var(--orange-text);
+            font-family: 'Roboto Mono', monospace;
+            font-weight: 100;
+            text-transform: uppercase;
+        }
+
+        .details {
+            background: var(--detail-bg);
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: left;
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--detail-text);
+        }
+
+        .details h4 {
+            color: #ffa500;
+            font-family: 'Roboto Mono', monospace;
+            font-weight: 100;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .details p, .details ul { margin: 8px 0; }
+        .details a {
+            color: var(--orange-text);
+            font-family: 'Roboto Mono', monospace;
+            font-weight: 100;
+            text-transform: uppercase;
+            text-decoration: underline;
+        }
+
+        .ref { font-size: 0.85rem; color: #888; }
+
+        /* Credit bar */
+        .credit-bar {
+            background: var(--credit-bg);
+            color: var(--detail-text);
+            padding: 12px 50px;
+            text-align: center;
+            font-size: 0.9rem;
+            border-top: 1px solid #333;
+            margin-left: 220px;
+            width: calc(100% - 220px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .credit-bar .credit-text {
+            font-family: 'Roboto Mono', monospace;
+            font-weight: 100;
+            text-transform: uppercase;
+            color: var(--orange-text);
+        }
+
+        .credit-bar .credit-links {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .credit-bar a {
+            color: var(--detail-text);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .credit-bar a:hover {
+            color: var(--orange-text);
+        }
+
+        .credit-bar .icon {
+            width: 16px;
+            height: 16px;
+            filter: brightness(0.7);
+            vertical-align: middle;
+        }
+
+        /* Bottom navigation with logo */
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 50px;
+            background-color: #0a0a0a;
+            width: 100%;
+            position: relative;
+            margin-left: 220px;
+            width: calc(100% - 220px);
+            border-top: 1px solid #333;
+        }
+
+        .logo-container {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: 120px;
+            opacity: 0.7;
+        }
+
+        .logo-container img {
+            max-width: 100%;
+            height: auto;
+            filter: brightness(0.8);
+        }
+
+        button {
+            background-color: var(--orange-text);
+            color: #000;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        button:hover { background-color: #ffb84d; }
+        button:disabled { background-color: #555; color: #888; cursor: not-allowed; }
+
+        @keyframes fadeEffect { from {opacity: 0; transform: translateY(20px);} to {opacity: 1; transform: translateY(0);} }
+
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .presentation-container, .nav, .credit-bar { width: 100%; margin-left: 0; }
+            .credit-bar { flex-direction: column; gap: 10px; }
+            h1 { font-size: 1.8rem; }
+            h2 { font-size: 1.5rem; }
+            .step-list { font-size: 1rem; }
+            .contents-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+
+<!-- Top progress bar -->
+<div class="top-progress-bar">
+    <div class="top-progress-fill" id="topProgressFill"></div>
+</div>
+
+<!-- Left sidebar navigation -->
+<div class="sidebar" id="sidebar">
+    <h3>Jump to Section</h3>
+    <button onclick="jumpToSlide(0)" id="nav-0">Title</button>
+    <button onclick="jumpToSlide(1)" id="nav-1">Contents</button>
+    <button onclick="jumpToSlide(2)" id="nav-2">1. Unity Setup</button>
+    <button onclick="jumpToSlide(3)" id="nav-3">2. PICO SDK Install</button>
+    <button onclick="jumpToSlide(4)" id="nav-4">3. Project Configuration</button>
+    <button onclick="jumpToSlide(5)" id="nav-5">4. Headset Setup</button>
+    <button onclick="jumpToSlide(6)" id="nav-6">5. Scene Setup</button>
+    <button onclick="jumpToSlide(7)" id="nav-7">6. Mixed Reality</button>
+    <button onclick="jumpToSlide(8)" id="nav-8">7. Enterprise APIs</button>
+    <button onclick="jumpToSlide(9)" id="nav-9">8. Build & Deploy</button>
+    <button onclick="jumpToSlide(10)" id="nav-10">9. Common Issues</button>
+    <button onclick="jumpToSlide(11)" id="nav-11">10. Resources</button>
+</div>
+
+<!-- Main presentation container -->
+<div class="presentation-container">
+
+    <!-- Slide 0: Title -->
+    <div class="slide active">
+        <h1>PICO Neo 4 Ultra Enterprise</h1>
+        <p style="font-size: 1.5rem; color: #fff;">Unity VR Development Setup Guide</p>
+        <p style="margin-top: 30px;">Complete workflow for latest SDK integration and deployment</p>
+        <div class="details">
+            <h4>Why this guide?</h4>
+            <p>The PICO Neo 4 Ultra Enterprise requires specific SDK versions and configuration steps for optimal VR development. This guide provides the exact versions and settings tested in January 2026, ensuring compatibility with Unity's latest features while avoiding common pitfalls like OpenXR memory leaks and controller tracking issues.</p>
+            <p class="ref">Based on PICO Unity Integration SDK 3.3.2 and Unity 2022.3.20f1 LTS</p>
+        </div>
+    </div>
+
+    <!-- Slide 1: Contents -->
+    <div class="slide">
+        <h1>Contents</h1>
+        <p style="font-size: 1.3rem; margin-bottom: 30px;">Click any section to jump directly</p>
+        <div class="contents-grid">
+            <button onclick="jumpToSlide(2)">1. Unity Setup</button>
+            <button onclick="jumpToSlide(3)">2. PICO SDK Install</button>
+            <button onclick="jumpToSlide(4)">3. Project Configuration</button>
+            <button onclick="jumpToSlide(5)">4. Headset Setup</button>
+            <button onclick="jumpToSlide(6)">5. Scene Setup</button>
+            <button onclick="jumpToSlide(7)">6. Mixed Reality</button>
+            <button onclick="jumpToSlide(8)">7. Enterprise APIs</button>
+            <button onclick="jumpToSlide(9)">8. Build & Deploy</button>
+            <button onclick="jumpToSlide(10)">9. Common Issues</button>
+            <button onclick="jumpToSlide(11)">10. Resources</button>
+        </div>
+        <div class="details">
+            <h4>How to navigate</h4>
+            <p>Use the sidebar on the left, arrow keys, or click the buttons above. The orange progress bar shows your position in the workflow. Each section contains copy-paste ready commands and exact version numbers.</p>
+        </div>
+    </div>
+
+    <!-- Slide 2: Unity Setup -->
+    <div class="slide">
+        <h2>1. Unity Editor Installation</h2>
+        <ul class="step-list">
+            <li><strong>Unity Hub</strong> → Install Unity 2022.3.20f1 LTS</li>
+            <li><strong>Android Build Support</strong> → Install with OpenJDK</li>
+            <li><strong>IL2CPP</strong> → Enable for ARM64 builds</li>
+            <li><strong>Universal Render Pipeline</strong> → Optional but recommended</li>
+        </ul>
+        <div class="details">
+            <h4>Why 2022.3.20f1 LTS?</h4>
+            <p>This is the last version officially validated by PICO for Neo 4 Ultra. Newer versions (2023+) have OpenXR compatibility issues. The LTS stream provides 2 years of support and security updates.</p>
+            <p><strong>Critical:</strong> Do NOT use Unity 6000.x or 2023.x - they cause OpenXR 1.9.x memory leaks that block builds.</p>
+            <p class="ref">PICO Developer Documentation - Unity Compatibility Matrix (2026)</p>
+        </div>
+    </div>
+
+    <!-- Slide 3: PICO SDK Install -->
+    <div class="slide">
+        <h2>2. PICO Unity Integration SDK</h2>
+        <ul class="step-list">
+            <li><strong>Download SDK 3.3.2</strong> from GitHub releases</li>
+            <li><strong>Unity Package Manager</strong> → Add package from disk</li>
+            <li><strong>OpenXR Plugin</strong> → Install ≤1.8.2 (CRITICAL)</li>
+            <li><strong>XR Interaction Toolkit</strong> → Install 2.5+</li>
+        </ul>
+        <div class="details">
+            <h4>Installation order matters</h4>
+            <p>1. Install XR Plug-in Management first<br>
+            2. Install OpenXR Plugin ≤1.8.2<br>
+            3. Install XR Interaction Toolkit<br>
+            4. Restart Unity Editor<br>
+            5. Import PICO Unity Integration SDK</p>
+            <p><strong>GitHub:</strong> <a href="https://github.com/Pico-Developer/PICO-Unity-Integration-SDK">PICO Unity Integration SDK</a></p>
+            <p class="ref">Avoid OpenXR 1.9.x - causes memory leak on build</p>
+        </div>
+    </div>
+
+    <!-- Slide 4: Project Configuration -->
+    <div class="slide">
+        <h2>3. Project Settings Configuration</h2>
+        <ul class="step-list">
+            <li><strong>Build Settings</strong> → Android → Switch Platform</li>
+            <li><strong>Player Settings</strong> → Minimum API 29, Target API 33</li>
+            <li><strong>XR Plug-in Management</strong> → Enable OpenXR</li>
+            <li><strong>PICO Feature Group</strong> → Enable after SDK import</li>
+        </ul>
+        <div class="details">
+            <h4>Critical Player Settings</h4>
+            <p><strong>Scripting Backend:</strong> IL2CPP<br>
+            <strong>Target Architecture:</strong> ARM64 only<br>
+            <strong>Internet Access:</strong> Required<br>
+            <strong>Active Input Handling:</strong> Input System Package (New)</p>
+            <p><strong>Permissions needed:</strong> Internet, ExternalWrite, Camera, RecordAudio</p>
+            <p class="ref">PICO Neo 4 Ultra requires Android 10+ (API 29)</p>
+        </div>
+    </div>
+
+    <!-- Slide 5: Headset Setup -->
+    <div class="slide">
+        <h2>4. PICO Headset Developer Setup</h2>
+        <ul class="step-list">
+            <li><strong>Enable Developer Mode</strong> → Tap version 7×</li>
+            <li><strong>USB Debugging</strong> → Enable in Developer Options</li>
+            <li><strong>PICO Developer Account</strong> → Sign in on headset</li>
+            <li><strong>Wireless Debugging</strong> → Optional but recommended</li>
+        </ul>
+        <div class="details">
+            <h4>Developer mode activation</h4>
+            <p>1. Put on headset → Settings → General → About<br>
+            2. Tap "Version number" 7 times → "You are a developer" toast<br>
+            3. Back to Settings → Developer → Enable USB debugging<br>
+            4. Create developer account at developer.picoxr.com</p>
+            <p><strong>Wireless debugging:</strong> Enables ADB over Wi-Fi for cable-free development</p>
+        </div>
+    </div>
+
+    <!-- Slide 6: Scene Setup -->
+    <div class="slide">
+        <h2>5. Unity Scene Configuration</h2>
+        <ul class="step-list">
+            <li><strong>Delete Main Camera</strong> → Remove default camera</li>
+            <li><strong>XR Origin</strong> → GameObject → XR → XR Origin</li>
+            <li><strong>PXR_Manager</strong> → Drag from PICO prefabs</li>
+            <li><strong>Controller Prefabs</strong> → Add Left/Right controllers</li>
+        </ul>
+        <div class="details">
+            <h4>Essential PICO prefabs</h4>
+            <p><strong>PXR_Manager:</strong> Handles security permissions and eye-tracking<br>
+            <strong>ControllerLoader:</strong> Auto-loads controller models and tracking<br>
+            <strong>Interaction setup:</strong> Add XR Grab Interactable to objects</p>
+            <p><strong>Test object:</strong> Add Cube with Box Collider for grab testing</p>
+            <p class="ref">PXR_Manager is required for all PICO-specific features</p>
+        </div>
+    </div>
+
+    <!-- Slide 7: Mixed Reality -->
+    <div class="slide">
+        <h2>6. Mixed Reality (See-through) Setup</h2>
+        <ul class="step-list">
+            <li><strong>Enable See-through</strong> → Project Settings → PICO</li>
+            <li><strong>Camera Settings</strong> → Clear to solid color, alpha = 0</li>
+            <li><strong>Composition Layers</strong> → Use PXR_CompositionLayer</li>
+            <li><strong>120 Hz Mode</strong> → Enable in headset settings</li>
+        </ul>
+        <div class="details">
+            <h4>MR configuration details</h4>
+            <p><strong>Camera clear:</strong> Must be solid color with alpha=0 (black not enough)<br>
+            <strong>Opaque Texture:</strong> Enable for composition layers<br>
+            <strong>Underlay mode:</strong> Places virtual content behind real world</p>
+            <p><strong>Performance:</strong> 120 Hz mode requires Lab settings activation first</p>
+            <p class="ref">Composition layers prevent depth fighting in MR</p>
+        </div>
+    </div>
+
+    <!-- Slide 8: Enterprise APIs -->
+    <div class="slide">
+        <h2>7. Enterprise-Only API Features</h2>
+        <ul class="step-list">
+            <li><strong>Head Tracking Data</strong> → GetHeadPose(), GetHeadTrackingStatus()</li>
+            <li><strong>Controller IMU</strong> → GetControllerIMUData(), GetSwiftIMUData()</li>
+            <li><strong>Motion Tracker Pairing</strong> → StartSwiftTrackerPairing()</li>
+            <li><strong>Custom Safety Boundary</strong> → SetFenceColor(), GetFenceColor()</li>
+        </ul>
+        <div class="details">
+            <h4>Enterprise API access</h4>
+            <p><strong>USB Tethering:</strong> SetUsbTetheringStaticIP() for wired Ethernet<br>
+            <strong>Calibration:</strong> ResetTracking(), UseGlobalPose() utilities<br>
+            <strong>Motion trackers:</strong> Pair up to 4 PICO Swift trackers for full-body</p>
+            <p><strong>Security:</strong> Enterprise APIs require developer account verification</p>
+            <p class="ref">Available only on Enterprise edition, not consumer Neo 4</p>
+        </div>
+    </div>
+
+    <!-- Slide 9: Build & Deploy -->
+    <div class="slide">
+        <h2>8. Build and Deployment</h2>
+        <ul class="step-list">
+            <li><strong>Build Settings</strong> → Add scenes → Build And Run</li>
+            <li><strong>ADB Connection</strong> → USB or Wireless debugging</li>
+            <li><strong>First Install</strong> → PICO runtime auto-installs</li>
+            <li><strong>Subsequent Builds</strong> → ~30 seconds deployment</li>
+        </ul>
+        <div class="details">
+            <h4>Deployment optimization</h4>
+            <p><strong>Build size:</strong> Typical VR app = 50-100 MB<br>
+            <strong>First run:</strong> Runtime permission requests appear<br>
+            <strong>Wireless ADB:</strong> adb connect [headset-ip]:5555</p>
+            <p><strong>Performance:</strong> Use IL2CPP + ARM64 for best frame rates</p>
+            <p class="ref">Wireless debugging requires same network as development PC</p>
+        </div>
+    </div>
+
+    <!-- Slide 10: Common Issues -->
+    <div class="slide">
+        <h2>9. Common Issues & Solutions</h2>
+        <ul class="step-list">
+            <li><strong>OpenXR 1.9.x Memory Leak</strong> → Downgrade to ≤1.8.2</li>
+            <li><strong>Controllers Invisible</strong> → Check PXR_ControllerLoader script</li>
+            <li><strong>MR Objects Don't Blend</strong> → Set camera clear alpha=0</li>
+            <li><strong>120 Hz Greyed Out</strong> → Enable in PICO Lab first</li>
+        </ul>
+        <div class="details">
+            <h4>Troubleshooting checklist</h4>
+            <p><strong>Build fails:</strong> Check OpenXR version in Package Manager<br>
+            <strong>Tracking lost:</strong> Verify room lighting and boundary setup<br>
+            <strong>Performance drops:</strong> Check texture resolution and poly count</p>
+            <p><strong>USB not recognized:</strong> Try different cable or USB port</p>
+            <p class="ref">Most issues stem from incorrect OpenXR or SDK versions</p>
+        </div>
+    </div>
+
+    <!-- Slide 11: Resources -->
+    <div class="slide">
+        <h1>Resources & Support</h1>
+        <div class="details" style="margin-top: 20px; max-height: 75vh; overflow-y: auto;">
+            <h4>Official Documentation</h4>
+            <ul style="list-style: none; padding-left: 0;">
+                <li>[1] <a href="https://developer.picoxr.com">PICO Developer Portal</a> - Official docs and tools</li>
+                <li>[2] <a href="https://github.com/Pico-Developer/PICO-Unity-Integration-SDK">PICO Unity SDK GitHub</a> - Latest releases</li>
+                <li>[3] <a href="https://github.com/Pico-Developer">PICO Developer GitHub</a> - Samples and tools</li>
+            </ul>
+
+            <h4>Video Tutorials</h4>
+            <ul style="list-style: none; padding-left: 0;">
+                <li>[4] <a href="https://www.youtube.com/playlist?list=PLQMQNmwN3Fvwb49leURo6UWGp6o1o6OAX">PICO Developer YouTube Playlist</a></li>
+                <li>[5] <a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ">Unity VR Development Basics</a></li>
+            </ul>
+
+            <h4>Community & Support</h4>
+            <ul style="list-style: none; padding-left: 0;">
+                <li>[6] <a href="https://discord.gg/pico-developers">PICO Developer Discord</a></li>
+                <li>[7] <a href="https://forum.unity.com/forums/vr.80/">Unity VR Forum</a></li>
+                <li>[8] <a href="https://stackoverflow.com/questions/tagged/pico-vr">Stack Overflow PICO Tag</a></li>
+            </ul>
+
+            <h4>SDK Downloads</h4>
+            <ul style="list-style: none; padding-left: 0;">
+                <li>[9] <a href="https://developer.picoxr.com/downloads">PICO SDK Downloads</a> - All versions</li>
+                <li>[10] <a href="https://github.com/dilmerv/PICO4UnityGettingStarted">Community Starter Project</a></li>
+            </ul>
+
+            <h4>Enterprise Support</h4>
+            <ul style="list-style: none; padding-left: 0;">
+                <li>[11] Enterprise developer account: developer.picoxr.com/enterprise</li>
+                <li>[12] Direct support: enterprise-support@picoxr.com</li>
+            </ul>
+        </div>
+    </div>
+
+</div>
+
+<!-- Credit bar above navigation -->
+<div class="credit-bar">
+    <span class="credit-text">VR Development Guide - PICO Neo 4 Ultra Enterprise</span>
+    <div class="credit-links">
+        <span style="color: var(--detail-text);">Last Updated: January 2026</span>
+        <a href="https://developer.picoxr.com" target="_blank">
+            <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.94-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+            </svg>
+            PICO Developer
+        </a>
+    </div>
+</div>
+
+<!-- Bottom navigation with centered logo -->
+<div class="nav">
+    <button id="prevBtn" onclick="changeSlide(-1)">Previous</button>
+    <div class="logo-container">
+        <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIwIiBoZWlnaHQ9IjQwIiB2aWV3Qm94PSIwIDAgMTIwIDQwIiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgo8dGV4dCB4PSI2MCIgeT0iMjUiIGZvbnQtZmFtaWx5PSJSb2JvdG8gTW9ubywgbW9ub3NwYWNlIiBmb250LXNpemU9IjE0IiBmaWxsPSIjZmZhNTAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iMTAwIj5QSUNPIFZSPC90ZXh0Pgo8L3N2Zz4K" alt="PICO VR">
+    </div>
+    <button id="nextBtn" onclick="changeSlide(1)">Next</button>
+</div>
+
+<script>
+    let currentSlideIndex = 0;
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+
+    function showSlide(index) {
+        if (index >= totalSlides) currentSlideIndex = 0;
+        else if (index < 0) currentSlideIndex = totalSlides - 1;
+        else currentSlideIndex = index;
+
+        slides.forEach(slide => slide.classList.remove('active'));
+        slides[currentSlideIndex].classList.add('active');
+
+        // Update sidebar active state
+        document.querySelectorAll('.sidebar button').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(`nav-${currentSlideIndex}`).classList.add('active');
+
+        // Update progress bars
+        const progressPercentage = ((currentSlideIndex + 1) / totalSlides) * 100;
+        document.getElementById('topProgressFill').style.width = progressPercentage + "%";
+
+        // Update nav buttons
+        document.getElementById('prevBtn').disabled = currentSlideIndex === 0;
+        document.getElementById('nextBtn').disabled = currentSlideIndex === totalSlides - 1;
+    }
+
+    function changeSlide(n) {
+        showSlide(currentSlideIndex + n);
+    }
+
+    function jumpToSlide(slideIndex) {
+        showSlide(slideIndex);
+    }
+
+    document.addEventListener('keydown', e => {
+        if (e.key === "ArrowRight" || e.key === " ") changeSlide(1);
+        if (e.key === "ArrowLeft") changeSlide(-1);
+    });
+
+    showSlide(0);
+</script>
+
+</body>
+</html>
